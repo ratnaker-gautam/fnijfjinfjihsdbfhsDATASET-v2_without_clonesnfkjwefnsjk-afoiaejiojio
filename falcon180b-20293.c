@@ -1,0 +1,60 @@
+//Falcon-180B DATASET v1.0 Category: Building a POP3 Client ; Style: ultraprecise
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <errno.h>
+
+#define BUFFER_SIZE 1024
+#define USERNAME "username"
+#define PASSWORD "password"
+#define SERVER "server.example.com"
+#define PORT 110
+
+int main(int argc, char *argv[]) {
+    int sockfd;
+    struct sockaddr_in server_addr;
+    char buffer[BUFFER_SIZE];
+    int n;
+
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (sockfd == -1) {
+        perror("socket");
+        return 1;
+    }
+
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(PORT);
+    server_addr.sin_addr.s_addr = inet_addr(SERVER);
+
+    if (connect(sockfd, (struct sockaddr *)&server_addr, sizeof(server_addr)) == -1) {
+        perror("connect");
+        return 1;
+    }
+
+    printf("Connected to %s\n", SERVER);
+
+    char *username = USERNAME;
+    char *password = PASSWORD;
+
+    send(sockfd, username, strlen(username), 0);
+    send(sockfd, password, strlen(password), 0);
+
+    char response[BUFFER_SIZE];
+    memset(response, 0, BUFFER_SIZE);
+
+    n = recv(sockfd, response, BUFFER_SIZE, 0);
+    if (n <= 0) {
+        perror("recv");
+        return 1;
+    }
+
+    printf("Response: %s\n", response);
+
+    close(sockfd);
+
+    return 0;
+}

@@ -1,0 +1,55 @@
+//LLAMA2-13B DATASET v1.0 Category: Physics simulation ; Style: random
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define GRAVITY 9.8
+#define WORLD_SIZE 100
+
+struct particle {
+    float x;
+    float y;
+    float vx;
+    float vy;
+};
+
+struct world {
+    struct particle particles[WORLD_SIZE];
+    int num_particles;
+};
+
+void update_particles(struct world *world) {
+    for (int i = 0; i < world->num_particles; i++) {
+        struct particle *particle = &world->particles[i];
+        particle->vx += GRAVITY;
+        particle->vy += GRAVITY;
+        particle->x += particle->vx;
+        particle->y += particle->vy;
+        if (particle->x < 0 || particle->x >= WORLD_SIZE ||
+                particle->y < 0 || particle->y >= WORLD_SIZE) {
+            particle->vx = -particle->vx;
+            particle->vy = -particle->vy;
+        }
+    }
+}
+
+void simulate(struct world *world, int steps) {
+    for (int i = 0; i < steps; i++) {
+        update_particles(world);
+    }
+}
+
+int main() {
+    srand(time(NULL));
+    struct world world;
+    world.num_particles = 10;
+    for (int i = 0; i < 10; i++) {
+        struct particle *particle = &world.particles[i];
+        particle->x = rand() % WORLD_SIZE;
+        particle->y = rand() % WORLD_SIZE;
+        particle->vx = rand() % 2 - 0.5;
+        particle->vy = rand() % 2 - 0.5;
+    }
+    simulate(&world, 1000);
+    return 0;
+}

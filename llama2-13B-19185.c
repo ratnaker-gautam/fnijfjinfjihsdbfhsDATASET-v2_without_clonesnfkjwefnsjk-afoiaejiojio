@@ -1,0 +1,52 @@
+//LLAMA2-13B DATASET v1.0 Category: Networking ; Style: brave
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+#define BRAVE_FLAG 0x01
+#define BOLD_FLAG 0x02
+
+int main(void) {
+  int sock, brave_flag = BRAVE_FLAG;
+  struct sockaddr_in server_addr, client_addr;
+  socklen_t client_len = sizeof(client_addr);
+  char buffer[256];
+
+  // Create a socket
+  sock = socket(AF_INET, SOCK_STREAM, 0);
+  if (sock < 0) {
+    perror("socket creation failed");
+    exit(EXIT_FAILURE);
+  }
+
+  // Set the brave flag
+  brave_flag |= BOLD_FLAG;
+
+  // Set up the server address
+  server_addr.sin_family = AF_INET;
+  server_addr.sin_port = htons(8080);
+  inet_pton(AF_INET, "127.0.0.1", &server_addr.sin_addr);
+
+  // Connect to the server
+  if (connect(sock, (struct sockaddr *)&server_addr, client_len) < 0) {
+    perror("connect failed");
+    exit(EXIT_FAILURE);
+  }
+
+  // Send a brave message
+  send(sock, "Hello, brave world!", 13, 0);
+
+  // Receive a response
+  recv(sock, buffer, 256, 0);
+
+  // Print the response
+  printf("Received message: %s\n", buffer);
+
+  // Close the socket
+  close(sock);
+
+  return 0;
+}

@@ -1,0 +1,54 @@
+//Gemma-7B DATASET v1.0 Category: Remote control Vehicle Simulation ; Style: multivariable
+#include <stdlib.h>
+#include <stdio.h>
+#include <time.h>
+
+#define MAX_SPEED 10
+
+typedef struct Car {
+    int x, y, direction, speed;
+} Car;
+
+Car car;
+
+void moveCar(int direction, int speed) {
+    switch (direction) {
+        case 0:
+            car.x++;
+            break;
+        case 1:
+            car.y++;
+            break;
+        case 2:
+            car.x--;
+            break;
+        case 3:
+            car.y--;
+            break;
+    }
+
+    car.speed = speed;
+}
+
+int main() {
+    car.x = 0;
+    car.y = 0;
+    car.direction = 0;
+    car.speed = 0;
+
+    srand(time(NULL));
+
+    while (1) {
+        int direction = rand() % 4;
+        int speed = rand() % MAX_SPEED + 1;
+
+        moveCar(direction, speed);
+
+        printf("Car position: (%d, %d)\n", car.x, car.y);
+        printf("Car speed: %d\n", car.speed);
+
+        sleep(1);
+    }
+
+    return 0;
+}

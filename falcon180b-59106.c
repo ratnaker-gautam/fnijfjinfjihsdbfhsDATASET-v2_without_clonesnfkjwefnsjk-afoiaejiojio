@@ -1,0 +1,65 @@
+//Falcon-180B DATASET v1.0 Category: System event logger ; Style: irregular
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <string.h>
+
+#define MAX_EVENTS 100
+#define EVENT_SIZE 64
+
+typedef struct {
+    char type[EVENT_SIZE];
+    char message[EVENT_SIZE];
+    time_t timestamp;
+} Event;
+
+int event_count = 0;
+Event events[MAX_EVENTS];
+
+void log_event(char* type, char* message) {
+    strncpy(events[event_count].type, type, EVENT_SIZE);
+    strncpy(events[event_count].message, message, EVENT_SIZE);
+    events[event_count].timestamp = time(NULL);
+    event_count++;
+}
+
+void print_events() {
+    printf("Event log:\n");
+    for (int i = 0; i < event_count; i++) {
+        printf("%s - %s\n", events[i].type, events[i].message);
+    }
+}
+
+int main() {
+    log_event("INFO", "Program started.");
+
+    int choice;
+    while (1) {
+        printf("\nChoose an option:\n");
+        printf("1. Log an event\n");
+        printf("2. Print event log\n");
+        printf("3. Exit\n");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                char type[EVENT_SIZE];
+                char message[EVENT_SIZE];
+                printf("Enter event type: ");
+                scanf("%s", type);
+                printf("Enter event message: ");
+                scanf("%s", message);
+                log_event(type, message);
+                break;
+            case 2:
+                print_events();
+                break;
+            case 3:
+                exit(0);
+            default:
+                printf("Invalid choice.\n");
+        }
+    }
+
+    return 0;
+}

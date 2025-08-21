@@ -1,0 +1,56 @@
+//Falcon-180B DATASET v1.0 Category: Benchmarking ; Style: ultraprecise
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define MAX_SIZE 100000
+
+int main() {
+    int arr[MAX_SIZE];
+    int i;
+
+    // Initialize array with random values
+    srand(time(NULL));
+    for (i = 0; i < MAX_SIZE; i++) {
+        arr[i] = rand() % 100;
+    }
+
+    // Sort the array using quicksort
+    quickSort(arr, 0, MAX_SIZE - 1);
+
+    // Print the sorted array
+    printf("Sorted array:\n");
+    for (i = 0; i < MAX_SIZE; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    return 0;
+}
+
+// Quicksort function
+void quickSort(int arr[], int low, int high) {
+    int i = low, j = high;
+    int pivot = arr[(low + high) / 2];
+
+    /* partition */
+    while (i <= j) {
+        while (arr[i] < pivot)
+            i++;
+        while (arr[j] > pivot)
+            j--;
+        if (i <= j) {
+            int temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+            i++;
+            j--;
+        }
+    }
+
+    /* recursion */
+    if (low < j)
+        quickSort(arr, low, j);
+    if (i < high)
+        quickSort(arr, i, high);
+}

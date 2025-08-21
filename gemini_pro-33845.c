@@ -1,0 +1,79 @@
+//GEMINI-pro DATASET v1.0 Category: Checksum Calculator ; Style: Claude Shannon
+#include <stdio.h>
+#include <math.h>
+#include <stdint.h>
+
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef uint64_t u64;
+
+#define N_BITS (sizeof(u64) * 8)
+
+// Shannon-Fano encoding table
+// Generated using the Shannon-Fano algorithm
+// See http://www.cs.duke.edu/courses/eel554/lectures/huffman.pdf
+static const u16 shannon_fano_table[256] = {
+    0x1ff, 0x001, 0x021, 0x002, 0x061, 0x004, 0x041, 0x008,
+    0x081, 0x010, 0x101, 0x020, 0x000, 0x00a, 0x02a, 0x00c,
+    0x06a, 0x014, 0x04a, 0x028, 0x030, 0x018, 0x181, 0x0c0,
+    0x08a, 0x038, 0x0c8, 0x070, 0x01b, 0x141, 0x0d0, 0x1c1,
+    0x01e, 0x121, 0x0f0, 0x1e1, 0x03c, 0x161, 0x191, 0x078,
+    0x03e, 0x03d, 0x1b1, 0x1e0, 0x07c, 0x1d0, 0x03f, 0x1f0,
+    0x0be, 0x131, 0x1a1, 0x07e, 0x0bf, 0x03b, 0x1b0, 0x07d,
+    0x0bd, 0x120, 0x06c, 0x015, 0x04c, 0x029, 0x06b, 0x017,
+    0x04b, 0x02b, 0x140, 0x08c, 0x150, 0x0ac, 0x180, 0x100,
+    0x040, 0x022, 0x060, 0x006, 0x042, 0x024, 0x062, 0x00e,
+    0x080, 0x012, 0x102, 0x02c, 0x06e, 0x016, 0x04e, 0x02f,
+    0x1c0, 0x0e0, 0x170, 0x0b0, 0x048, 0x026, 0x068, 0x013,
+    0x18a, 0x110, 0x1da, 0x0f8, 0x03a, 0x07a, 0x0fe, 0x1fc,
+    0x039, 0x079, 0x0fd, 0x1fb, 0x037, 0x07b, 0x0fb, 0x1f7,
+    0x0bc, 0x130, 0x074, 0x019, 0x049, 0x025, 0x069, 0x011,
+    0x160, 0x090, 0x190, 0x050, 0x0a0, 0x058, 0x0a8, 0x05c,
+};
+
+// Compute the Shannon-Fano checksum of a buffer
+u64 shannon_fano_checksum(const void *buf, size_t len)
+{
+    const u8 *data = (const u8 *)buf;
+    u64 checksum = 0;
+    for (size_t i = 0; i < len; i++) {
+        checksum <<= N_BITS;
+        checksum |= shannon_fano_table[data[i]];
+    }
+    return checksum;
+}
+
+// Generate a random buffer of a given length
+void generate_random_buffer(void *buf, size_t len)
+{
+    u8 *data = (u8 *)buf;
+    for (size_t i = 0; i < len; i++) {
+        data[i] = rand() % 256;
+    }
+}
+
+// Print the checksum of a buffer
+void print_checksum(const char *name, const void *buf, size_t len)
+{
+    u64 checksum = shannon_fano_checksum(buf, len);
+    printf("%s checksum: 0x%016llx\n", name, checksum);
+}
+
+int main(void)
+{
+    // Generate a random buffer
+    u8 buf[1024];
+    generate_random_buffer(buf, sizeof(buf));
+
+    // Compute and print the checksum
+    print_checksum("Buffer", buf, sizeof(buf));
+
+    // Generate a different random buffer
+    generate_random_buffer(buf, sizeof(buf));
+
+    // Compute and print the checksum
+    print_checksum("Different buffer", buf, sizeof(buf));
+
+    return 0;
+}

@@ -1,0 +1,83 @@
+//GPT-4o-mini DATASET v1.0 Category: Client Server Application ; Style: immersive
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <ctype.h>
+
+#define PORT 8080
+#define BUFFER_SIZE 1024
+
+// Function to convert string to uppercase
+void to_uppercase(char *str) {
+    for (int i = 0; str[i]; i++) {
+        str[i] = toupper(str[i]);
+    }
+}
+
+int main() {
+    int server_fd, new_socket;
+    struct sockaddr_in address;
+    int opt = 1;
+    int addrlen = sizeof(address);
+    char buffer[BUFFER_SIZE] = {0};
+
+    // Create socket file descriptor
+    if ((server_fd = socket(AF_INET, SOCK_STREAM, 0)) == 0) {
+        perror("Socket creation failed");
+        exit(EXIT_FAILURE);
+    }
+
+    // Forcefully attach socket to the port
+    if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt))) {
+        perror("setsockopt failed");
+        exit(EXIT_FAILURE);
+    }
+
+    // Configure server address struct
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = INADDR_ANY;
+    address.sin_port = htons(PORT);
+
+    // Bind the socket
+    if (bind(server_fd, (struct sockaddr *)&address, sizeof(address)) < 0) {
+        perror("Bind failed");
+        exit(EXIT_FAILURE);
+    }
+
+    // Listen for incoming connections
+    if (listen(server_fd, 3) < 0) {
+        perror("Listen failed");
+        exit(EXIT_FAILURE);
+    }
+
+    printf("Server is listening on port %d...\n", PORT);
+
+    while (1) {
+        // Accept a connection
+        if ((new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen)) < 0) {
+            perror("Accept failed");
+            exit(EXIT_FAILURE);
+        }
+
+        printf("Client connected!\n");
+
+        // Read client's message
+        int valread = read(new_socket, buffer, BUFFER_SIZE);
+        buffer[valread] = '\0'; // Null-terminate the string
+        printf("Received: %s\n", buffer);
+
+        // Convert to uppercase
+        to_uppercase(buffer);
+        
+        // Send response back to client
+        send(new_socket, buffer, strlen(buffer), 0);
+        printf("Echoing back: %s\n", buffer);
+        
+        close(new_socket); // Close connection
+    }
+
+    close(server_fd); // Close server socket
+    return 0;
+}

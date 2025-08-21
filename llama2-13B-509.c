@@ -1,0 +1,70 @@
+//LLAMA2-13B DATASET v1.0 Category: Chat server ; Style: medieval
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+#define PORT 8080
+
+struct user {
+    char name[50];
+    char message[100];
+};
+
+int main() {
+    int server_fd, client_fd;
+    struct sockaddr_in server, client;
+    socklen_t client_len = sizeof(client);
+    char buffer[2048];
+
+    // Create the server socket
+    if ((server_fd = socket(AF_INET, SOCK_STREAM, 0)) == 0) {
+        perror("Server socket creation failed");
+        exit(1);
+    }
+
+    // Set up the server address
+    memset(&server, 0, sizeof(server));
+    server.sin_family = AF_INET;
+    server.sin_addr.s_addr = INADDR_ANY;
+    server.sin_port = htons(PORT);
+
+    // Bind the server socket to the address and port
+    if (bind(server_fd, (struct sockaddr*) &server, sizeof(server)) < 0) {
+        perror("Binding failed");
+        exit(1);
+    }
+
+    // Listen for incoming connections
+    if (listen(server_fd, 3) < 0) {
+        perror("Listening failed");
+        exit(1);
+    }
+
+    printf("Server listening on port %d...\n", PORT);
+
+    while (1) {
+        // Accept an incoming connection
+        if ((client_fd = accept(server_fd, (struct sockaddr*) &client, &client_len)) < 0) {
+            perror("Accept failed");
+            exit(1);
+        }
+
+        // Read data from the client
+        read(client_fd, buffer, 2048);
+
+        // Print the received message
+        printf("Received message from client: %s\n", buffer);
+
+        // Send a response back to the client
+        char* message = "Greetings, brave knight! Thy message hath been received. May thy day be filled with valor and victory!";
+        send(client_fd, message, strlen(message), 0);
+
+        // Close the client socket
+        close(client_fd);
+    }
+
+    return 0;
+}

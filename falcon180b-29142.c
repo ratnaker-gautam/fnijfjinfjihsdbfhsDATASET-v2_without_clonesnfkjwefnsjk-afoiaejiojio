@@ -1,0 +1,53 @@
+//Falcon-180B DATASET v1.0 Category: Building a FTP Client ; Style: Romeo and Juliet
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+
+#define PORT 21
+#define BUFFER_SIZE 1024
+
+void error(char* msg) {
+    perror(msg);
+    exit(1);
+}
+
+int main(int argc, char* argv[]) {
+    int sockfd, newsockfd;
+    struct sockaddr_in serv_addr, cli_addr;
+    char send_buffer[BUFFER_SIZE], recv_buffer[BUFFER_SIZE];
+    int n, valread;
+
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (sockfd < 0)
+        error("socket failed");
+
+    memset(&serv_addr, 0, sizeof(serv_addr));
+    serv_addr.sin_family = AF_INET;
+    serv_addr.sin_port = htons(PORT);
+    inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr);
+
+    if (connect(sockfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0)
+        error("connect failed");
+
+    printf("Connected to FTP server at %s:%d\n", inet_ntoa(serv_addr.sin_addr), ntohs(serv_addr.sin_port));
+
+    while (1) {
+        printf("Enter command: ");
+        fgets(send_buffer, BUFFER_SIZE, stdin);
+        send(sockfd, send_buffer, strlen(send_buffer), 0);
+
+        valread = read(sockfd, recv_buffer, BUFFER_SIZE);
+        if (valread <= 0)
+            break;
+
+        recv_buffer[valread] = '\0';
+        printf("Received response: %s\n", recv_buffer);
+    }
+
+    close(sockfd);
+    return 0;
+}

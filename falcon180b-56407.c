@@ -1,0 +1,59 @@
+//Falcon-180B DATASET v1.0 Category: File system simulation ; Style: active
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_FILE_NAME 100
+
+struct file {
+    char name[MAX_FILE_NAME];
+    int size;
+};
+
+struct directory {
+    struct file files[100];
+    int num_files;
+};
+
+void create_file(struct directory *dir, char *name, int size) {
+    int i;
+    for (i = 0; i < dir->num_files; i++) {
+        if (strcmp(dir->files[i].name, name) == 0) {
+            printf("File already exists.\n");
+            return;
+        }
+    }
+    strcpy(dir->files[dir->num_files].name, name);
+    dir->files[dir->num_files].size = size;
+    dir->num_files++;
+}
+
+void delete_file(struct directory *dir, char *name) {
+    int i;
+    for (i = 0; i < dir->num_files; i++) {
+        if (strcmp(dir->files[i].name, name) == 0) {
+            dir->num_files--;
+            memmove(&dir->files[i], &dir->files[i + 1], sizeof(struct file) * (dir->num_files - i - 1));
+            break;
+        }
+    }
+}
+
+void list_files(struct directory *dir) {
+    int i;
+    printf("Files in directory:\n");
+    for (i = 0; i < dir->num_files; i++) {
+        printf("%s (%d bytes)\n", dir->files[i].name, dir->files[i].size);
+    }
+}
+
+int main() {
+    struct directory root;
+    root.num_files = 0;
+    create_file(&root, "file1.txt", 100);
+    create_file(&root, "file2.txt", 200);
+    list_files(&root);
+    delete_file(&root, "file1.txt");
+    list_files(&root);
+    return 0;
+}

@@ -1,0 +1,71 @@
+//Falcon-180B DATASET v1.0 Category: Percolation Simulator ; Style: single-threaded
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#define SIZE 10
+#define DROP 0.5
+
+int grid[SIZE][SIZE];
+int drops = 0;
+int num_cells = 0;
+
+void init() {
+    srand(time(NULL));
+    for (int i = 0; i < SIZE; i++) {
+        for (int j = 0; j < SIZE; j++) {
+            grid[i][j] = 0;
+        }
+    }
+}
+
+void add_drop() {
+    int x = rand() % SIZE;
+    int y = rand() % SIZE;
+    if (grid[x][y] == 0) {
+        grid[x][y] = 1;
+        drops++;
+    }
+}
+
+void display() {
+    for (int i = 0; i < SIZE; i++) {
+        for (int j = 0; j < SIZE; j++) {
+            if (grid[i][j] == 1) {
+                printf("X");
+            } else {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
+    printf("Drops: %d\n", drops);
+}
+
+int count_neighbors(int x, int y) {
+    int count = 0;
+    if (x > 0 && grid[x-1][y] == 1) {
+        count++;
+    }
+    if (x < SIZE - 1 && grid[x+1][y] == 1) {
+        count++;
+    }
+    if (y > 0 && grid[x][y-1] == 1) {
+        count++;
+    }
+    if (y < SIZE - 1 && grid[x][y+1] == 1) {
+        count++;
+    }
+    return count;
+}
+
+int main() {
+    init();
+    int drops_per_cell = (double)SIZE * SIZE * DROP;
+    int num_drops = 0;
+    while (num_drops < drops_per_cell) {
+        add_drop();
+        num_drops++;
+    }
+    display();
+    return 0;
+}

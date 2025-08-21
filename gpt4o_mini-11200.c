@@ -1,0 +1,105 @@
+//GPT-4o-mini DATASET v1.0 Category: Chat server ; Style: brave
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+
+#define PORT 8080
+#define MAX_CLIENTS 10
+#define BUFFER_SIZE 1024
+
+void handle_client(int client_socket);
+void broadcast_message(char *message, int sender_socket);
+int client_sockets[MAX_CLIENTS];
+int client_count = 0;
+
+int main() {
+    int server_socket, client_socket;
+    struct sockaddr_in server_addr, client_addr;
+    socklen_t addr_len = sizeof(client_addr);
+    
+    // Create socket
+    if ((server_socket = socket(AF_INET, SOCK_STREAM, 0)) == 0) {
+        perror("Socket creation failed");
+        exit(EXIT_FAILURE);
+    }
+
+    // Define server address
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_addr.s_addr = INADDR_ANY;
+    server_addr.sin_port = htons(PORT);
+    
+    // Bind socket to the address
+    if (bind(server_socket, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
+        perror("Bind failed");
+        close(server_socket);
+        exit(EXIT_FAILURE);
+    }
+
+    // Listen for incoming connections
+    if (listen(server_socket, 3) < 0) {
+        perror("Listen failed");
+        close(server_socket);
+        exit(EXIT_FAILURE);
+    }
+
+    printf("Chat server started. Listening on port %d...\n", PORT);
+
+    while (1) {
+        // Accept a new client connection
+        if ((client_socket = accept(server_socket, (struct sockaddr *)&client_addr, &addr_len)) < 0) {
+            perror("Accept failed");
+            continue;
+        }
+
+        // Add client socket to the array
+        if (client_count < MAX_CLIENTS) {
+            client_sockets[client_count++] = client_socket;
+            printf("New client connected! Total clients: %d\n", client_count);
+        } else {
+            printf("Maximum clients reached. Rejecting new client.\n");
+            close(client_socket);
+            continue;
+        }
+
+        // Handle client in a separate process
+        if (fork() == 0) {
+            close(server_socket); // Close the listening socket in child process
+            handle_client(client_socket);
+            close(client_socket);
+            exit(0);
+        }
+
+        close(client_socket); // Parent closes its copy of the client socket
+    }
+
+    close(server_socket);
+    return 0;
+}
+
+void handle_client(int client_socket) {
+    char buffer[BUFFER_SIZE];
+    int bytes_read;
+    
+    while ((bytes_read = read(client_socket, buffer, sizeof(buffer))) > 0) {
+        buffer[bytes_read] = '\0'; // Null-terminate the message
+        printf("Received: %s", buffer);
+        broadcast_message(buffer, client_socket);
+    }
+
+    // Handle client disconnection
+    if (bytes_read == 0) {
+        printf("A client disconnected.\n");
+    } else {
+        perror("Read error");
+    }
+}
+
+void broadcast_message(char *message, int sender_socket) {
+    for (int i = 0; i < client_count; i++) {
+        if (client_sockets[i] != sender_socket) {
+            write(client_sockets[i], message, strlen(message));
+        }
+    }
+}
